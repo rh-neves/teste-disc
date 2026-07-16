@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste Comportamental DISC - Colégio Nossa Senhora das Neves</title>
+    <!-- Script necessário para a integração de envio de e-mails -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script type="text/javascript">
+        // INSTRUÇÃO: Substitua "SEU_PUBLIC_KEY_AQUI" pela chave pública fornecida pelo EmailJS
+        emailjs.init("SEU_PUBLIC_KEY_AQUI");
+    </script>
+    <style>
+        /* ESTILOS PERSONALIZADOS COM A PALETA DO COLÉGIO NEVES */
+        :root {
+            --azul-neves: #15398a; /* Azul escuro oficial do logotipo */
+            --azul-claro: #f0f4fc; /* Azul muito suave para backgrounds de botões */
+            --cinza-suave: #f7f9fc; /* Fundo da página */
+            --texto-escuro: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--cinza-suave);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(21, 57, 138, 0.1); /* Sombra suave azulada */
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            border-top: 6px solid var(--azul-neves); /* Detalhe com a cor oficial no topo */
+        }
+
+        /* Área do Logotipo */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo-img {
+            max-width: 180px; /* Tamanho controlado para ficar elegante */
+            height: auto;
+        }
+
+        h1, h2 {
+            color: var(--azul-neves);
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--texto-escuro);
+            font-size: 14px;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--azul-neves);
+        }
+
+        .start-btn {
+            width: 100%;
+            background-color: var(--azul-neves);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .start-btn:hover {
+            background-color: #0e2763; /* Tom mais escuro de azul ao passar o rato */
+            transform: translateY(-1px);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #e2e8f0;
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--azul-neves);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-text {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--texto-escuro);
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-btn {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            color: #4a5568;
+            transition: all 0.2s ease;
+            line-height: 1.5;
+        }
+
+        .option-btn:hover {
+            background-color: var(--azul-claro);
+            border-color: var(--azul-neves);
+            color: var(--azul-neves);
+            transform: translateY(-2px);
+        }
+
+        .result-box {
+            display: none;
+        }
+
+        .result-title {
+            font-size: 20px;
+            color: var(--azul-neves);
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .result-desc {
+            font-size: 15px;
+            line-height: 1.6;
+            background-color: var(--azul-claro);
+            padding: 20px;
+            border-left: 5px solid var(--azul-neves);
+            border-radius: 6px;
+            color: #2d3748;
+        }
+
+        .status-mail {
+            text-align: center;
+            font-weight: bold;
+            color: var(--azul-neves);
+            margin-top: 20px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Logotipo Centralizado no Topo de Todas as Telas -->
+    <div class="logo-container">
+        <!-- Substitua 'logo_neves.jpg' pelo nome ou endereço da imagem da logomarca -->
+        <img class="logo-img" src="logo_neves.jpg" alt="Colégio Nossa Senhora das Neves">
+    </div>
+
+    <!-- Ecrã 1: Identificação do Candidato -->
+    <div id="setup-box">
+        <h2>Processo Seletivo</h2>
+        <div class="form-group">
+            <label for="candidate-name">Nome Completo:</label>
+            <input type="text" id="candidate-name" placeholder="Ex: Maria Silva" required>
+        </div>
+        <div class="form-group">
+            <label for="candidate-email">Seu E-mail:</label>
+            <input type="email" id="candidate-email" placeholder="Ex: maria@email.com" required>
+        </div>
+        <div class="form-group">
+            <label for="candidate-job">Cargo Pretendido:</label>
+            <input type="text" id="candidate-job" placeholder="Ex: Atendente de Secretaria" required>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">Iniciar Teste DISC</button>
+    </div>
+
+    <!-- Ecrã 2: O Teste em si (Inicia oculto) -->
+    <div id="quiz-box" style="display: none;">
+        <h1>Teste Comportamental DISC</h1>
+        <div class="progress-bar">
+            <div id="progress" class="progress-fill"></div>
+        </div>
+        <div id="question" class="question-text">A carregar pergunta...</div>
+        <div id="options" class="options-list"></div>
+    </div>
+
+    <!-- Ecrã 3: Conclusão -->
+    <div id="result-box" class="result-box">
+        <h1>Teste Concluído!</h1>
+        <div class="result-title">Obrigado pela sua participação.</div>
+        <div class="result-desc">
+            <p>As suas respostas foram processadas com sucesso.</p>
+            <p>O seu relatório comportamental foi enviado automaticamente para o seu e-mail e para o departamento de Recursos Humanos do <strong>Colégio Nossa Senhora das Neves</strong>.</p>
+        </div>
+        <div id="mail-status" class="status-mail">A enviar relatórios por e-mail...</div>
+    </div>
+</div>
+
+<script>
+    // [A lógica do JavaScript permanece estruturalmente a mesma para processar os resultados]
+    const questions = [
+        {
+            text: "Questão 1: Diante de uma mudança repentina nos procedimentos de atendimento da escola, você:",
+            options: [
+                { text: "Foca imediatamente em entender o novo fluxo, ajustar seus controles e garantir que tudo seja executado sem erros ou desvios de regra.", profile: "C" },
+                { text: "Enxerga como uma oportunidade de agilizar as coisas, toma a frente para implementar a mudança e foca em resolver logo a transição.", profile: "D" },
+                { text: "Busca conversar com a equipe, entender como as pessoas estão se sentindo com a mudança e tenta manter o clima leve e motivado.", profile: "I" },
+                { text: "Prefere entender o motivo da mudança com calma, precisa de um tempo para se adaptar ao novo ritmo e busca apoiar os colegas no processo de transição.", profile: "S" }
+            ]
+        },
+        {
+            text: "Questão 2: Um cliente (pai de aluno) chega extremamente irritado e falando alto na Central de Atendimento. Qual é a sua primeira atitude?",
+            options: [
+                { text: "Escuta-o com total paciência, deixa-o desabafar sem interromper, demonstra empatia pelo seu sentimento e busca acolhê-lo de forma calma.", profile: "S" },
+                { text: "Mantém a postura formal, foca estritamente nos fatos e nas regras da instituição para explicar o que pode ou não ser feito de maneira técnica e precisa.", profile: "C" },
+                { text: "Usa de carisma e comunicação calorosa para desarmar a irritação do cliente, buscando criar uma conexão de simpatia e parceria imediatamente.", profile: "I" },
+                { text: "Assume o controle da situação com firmeza, foca na solução rápida do problema e direciona o cliente objetivamente para o que precisa ser resolvido.", profile: "D" }
+            ]
+        },
+        {
+            text: "Questão 3: Ao iniciar o seu dia de trabalho na Central de Atendimento, você se sente mais confortável quando:",
+            options: [
+                { text: "Tem uma lista clara de tarefas, rotinas padronizadas e processos estruturados para seguir metodicamente.", profile: "C" },
+                { text: "Sabe que terá contato com muitas pessoas diferentes, oportunidade de conversar, acolher e interagir socialmente ao longo do dia.", profile: "I" },
+                { text: "O ambiente está tranquilo, previsível, colaborativo e você pode realizar suas tarefas com calma, ajudando a equipe de forma constante.", profile: "S" },
+                { text: "Tem desafios claros a superar, metas de produtividade e autonomia para tomar decisões rápidas na resolução de problemas.", profile: "D" }
+            ]
+        },
+        {
+            text: "Questão 4: Se você identificar que uma colega de trabalho está sobrecarregada com os atendimentos, você tende a:",
+            options: [
+                { text: "Oferecer ajuda prática imediatamente, assumindo parte das tarefas dela para que ela se sinta apoiada e acolhida.", profile: "S" },
+                { text: "Analisar o fluxo de trabalho dela para sugerir uma forma mais organizada e sistemática de otimizar o tempo e evitar erros.", profile: "C" },
+                { text: "Conversar com ela, dar palavras de incentivo e propor uma pausa rápida para que ela possa desestressar e recuperar o ânimo.", profile: "I" },
+                { text: "Assumir a liderança da situação, redistribuir as demandas do momento de forma rápida e focada em resultados.", profile: "D" }
+            ]
+        },
+        {
+            text: "Questão 5: Em suas experiências anteriores, qual feedback você recebia com mais frequência e que te deixava mais orgulhosa?",
+            options: [
+                { text: "'Você é uma pessoa extremamente focada em resultados, rápida nas decisões e determinada.'", profile: "D" },
+                { text: "'Você transmite uma paz incrível, é uma excelente ouvinte e muito paciente com todos.'", profile: "S" },
+                { text: "'Sua comunicação é contagiante, você brilha no atendimento e tem muita facilidade para cativar as pessoas.'", profile: "I" },
+                { text: "'Você é extremamente organizada, detalhista, ética e seus relatórios e tarefas são impecáveis.'", profile: "C" }
+            ]
+        }
+    ];
+
+    const profileDescriptions = {
+        "D": "DOMINÂNCIA (D): Focado em resultados, rapidez e resolução de problemas. Ótima para resolver crises, mas pode soar fria ou direta demais em um atendimento que exige o carisma do Colégio Neves.",
+        "I": "INFLUÊNCIA (I): Comunicativo, persuasivo, otimista e voltado a pessoas. Essencial para o primeiro contato acolhedor, mas pode ter dificuldades com rotinas muito repetitivas.",
+        "S": "ESTABILIDADE (S): Paciente, bom ouvinte, leal, constante e acolhedor. É o perfil de ouro para a essência do Colégio Neves, pois acolhe a dor do cliente com calma e escuta ativa.",
+        "C": "CONFORMIDADE (C): Técnico, detalhista, focado em processos, regras e precisão de dados. Excelente para a parte burocrática, mas pode precisar de desenvolvimento na flexibilidade."
+    };
+
+    let candidateInfo = { name: "", email: "", job: "" };
+    let currentQuestionIndex = 0;
+    let scores = { D: 0, I: 0, S: 0, C: 0 };
+
+    function startQuiz() {
+        const name = document.getElementById("candidate-name").value.trim();
+        const email = document.getElementById("candidate-email").value.trim();
+        const job = document.getElementById("candidate-job").value.trim();
+
+        if (!name || !email || !job) {
+            alert("Por favor, preencha todos os campos antes de iniciar o teste.");
+            return;
+        }
+
+        candidateInfo = { name, email, job };
+        document.getElementById("setup-box").style.display = "none";
+        document.getElementById("quiz-box").style.display = "block";
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const currentQuestion = questions[currentQuestionIndex];
+        const progressBar = document.getElementById("progress");
+        const progressPercent = (currentQuestionIndex / questions.length) * 100;
+        progressBar.style.width = progressPercent + "%";
+
+        document.getElementById("question").textContent = currentQuestion.text;
+        const optionsContainer = document.getElementById("options");
+        optionsContainer.innerHTML = "";
+
+        currentQuestion.options.forEach(option => {
+            const button = document.createElement("button");
+            button.className = "option-btn";
+            button.textContent = option.text;
+            button.onclick = () => selectOption(option.profile);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function selectOption(profile) {
+        scores[profile]++;
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            submitResults();
+        }
+    }
+
+    function submitResults() {
+        document.getElementById("quiz-box").style.display = "none";
+        document.getElementById("result-box").style.display = "block";
+
+        let highestProfile = "D";
+        let maxScore = scores.D;
+        for (const p in scores) {
+            if (scores[p] > maxScore) {
+                maxScore = scores[p];
+                highestProfile = p;
+            }
+        }
+
+        const profileNames = { "D": "Dominância", "I": "Influência", "S": "Estabilidade", "C": "Conformidade" };
+
+        const emailParams = {
+            candidate_name: candidateInfo.name,
+            candidate_email: candidateInfo.email,
+            candidate_job: candidateInfo.job,
+            predominant_profile: profileNames[highestProfile],
+            profile_description: profileDescriptions[highestProfile],
+            score_d: scores.D,
+            score_i: scores.I,
+            score_s: scores.S,
+            score_c: scores.C,
+            rh_email: "rh@colegiodasneves.com.br"
+        };
+
+        // INSTRUÇÃO: Substitua "SEU_SERVICE_ID" e "SEU_TEMPLATE_ID" pelos dados da sua conta EmailJS
+        emailjs.send("SEU_SERVICE_ID", "SEU_TEMPLATE_ID", emailParams)
+            .then(() => {
+                document.getElementById("mail-status").textContent = "Relatório enviado com sucesso por e-mail!";
+                document.getElementById("mail-status").style.color = "#27ae60";
+            })
+            .catch((error) => {
+                console.error("Erro no envio:", error);
+                document.getElementById("mail-status").textContent = "Erro ao enviar e-mail automático. Por favor, avise o recrutador.";
+                document.getElementById("mail-status").style.color = "#e74c3c";
+            });
+    }
+</script>
+
+</body>
+</html>
